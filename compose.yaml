@@ -1,0 +1,49 @@
+services:
+  api:
+    build: .
+    image: wntr-ward:local
+    command: uvicorn ward.api:app --host 0.0.0.0 --port 8000
+    environment:
+      WARD_DATABASE_PATH: /app/data/ward.sqlite
+    volumes:
+      - ward-data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/models', timeout=2)"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  dashboard:
+    image: wntr-ward:local
+    command: >-
+      streamlit run ward/dashboard.py
+      --server.address 0.0.0.0
+      --server.port 8501
+      --server.headless true
+    environment:
+      WNTR_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=2)"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+    
+volumes:
+  ward-data:

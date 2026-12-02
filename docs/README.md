@@ -186,3 +186,27 @@ uv run --locked streamlit run ward/dashboard.py --server.address 127.0.0.1
 ```
 
 Open http://127.0.0.1:8501. Stop each service with Ctrl+C in its terminal.
+
+## Running the local demo with Docker
+
+Install Docker Desktop.
+
+Docker Compose starts the API and dashboard with one command:
+
+```powershell
+docker compose up --build
+```
+
+Open http://localhost:8501 after both services report healthy. The API stays on
+Compose's private network; only the dashboard is exposed to the host. Application
+data is stored in the named `ward-data` volume at `/app/data/ward.sqlite` and is
+preserved across normal container restarts and shutdowns.
+
+Stop the demo while keeping its saved data:
+
+```powershell
+docker compose down
+```
+
+Start it again with `docker compose up`. To also delete all saved demo data, run
+`docker compose down --volumes`.
